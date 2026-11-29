@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haven Goods</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1F4F5;--ink:#18222B;--mute:#5E6B76;--line:#D8DFE3;--card:#fff;--accent:#2C46C9;--accent-ink:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#10171C;--ink:#E8EDF0;--mute:#93A1AC;--line:#27333C;--card:#18222B;--accent:#7F95FF;--accent-ink:#10171C}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+.logo{font-size:1.5rem;font-weight:700;margin-right:auto}
+input,select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:100%}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;padding:10px 18px;border-radius:8px;font-weight:600}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.search{max-width:260px}
+.hero{padding:48px 24px 16px;max-width:1100px;margin:auto}
+.hero h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.05;max-width:14ch}
+.hero p{color:var(--mute);max-width:46ch}
+.tabs{display:flex;gap:8px;max-width:1100px;margin:16px auto;padding:0 24px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);padding:8px 16px;border-radius:99px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;max-width:1100px;margin:0 auto;padding:8px 24px 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{height:150px;display:grid;place-items:center;font-size:4rem;background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+.card .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card small{color:var(--mute)}
+.price{font-weight:600}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.card .row:last-child{margin-top:auto}
+.card select{width:auto;padding:6px 8px}
+aside{position:fixed;top:0;right:0;height:100%;width:min(400px,100%);background:var(--card);border-left:1px solid var(--line);padding:20px;transform:translateX(100%);transition:transform .25s;z-index:10;overflow:auto}
+aside.open{transform:none}
+@media (prefers-reduced-motion:reduce){aside{transition:none}}
+.line{display:flex;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty button{width:28px;height:28px;border:1px solid var(--line);background:none;border-radius:6px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(400px,92%);padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+label{display:block;margin:10px 0 4px;font-size:.9rem;color:var(--mute)}
+.err{color:#C0392B;min-height:1.4em;margin:8px 0 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:20}
+.empty{color:var(--mute);padding:24px 0}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@flagsmith/flagsmith@12.5.0/index.js"
+        integrity="sha384-MqtZafl7JG1sX3PWTMcsks/3Mhp9QDc8TuZRyU0/fsk6YGj542Y7Fb49eFYZ7NYT"
+        crossorigin="anonymous"></script>
+</head>
+<body>
+<header>
+  <div class="logo">Haven Goods</div>
+  <input class="search" id="q" type="search" placeholder="Search products" aria-label="Search products">
+  <button class="btn ghost" id="authBtn">Log in</button>
+  <button class="btn ghost" id="ordersBtn" hidden>My orders</button>
+  <button class="btn" id="cartBtn">Cart (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero">
+  <h1>Clothes, shoes and things you'll use daily.</h1>
+  <p>Simple prices, free returns within 30 days.</p>
+</section>
+<nav class="tabs" id="tabs" aria-label="Categories"></nav>
+<main class="grid" id="grid"></main>
+
+<aside id="cart" aria-label="Shopping cart">
+  <div class="row"><h2>Your cart</h2><button class="btn ghost" id="closeCart">Close</button></div>
+  <div id="lines"></div>
+  <p class="row price"><span>Total</span><span id="total">$0.00</span></p>
+  <label for="addr">Delivery address</label>
+  <input id="addr" placeholder="Street, city, postcode">
+  <p class="err" id="cartErr"></p>
+  <button class="btn" id="checkout" style="width:100%">Place order</button>
+</aside>
+
+<aside id="orders" aria-label="Your orders">
+  <div class="row"><h2>Your orders</h2><button class="btn ghost" id="closeOrders">Close</button></div>
+  <div id="orderList"></div>
+</aside>
+
+<dialog id="authDlg">
+  <h2 id="authTitle">Log in</h2>
+  <div id="nameWrap" hidden><label for="name">Name</label><input id="name"></div>
+  <label for="email">Email</label><input id="email" type="email">
+  <label for="pw">Password</label><input id="pw" type="password">
+  <p class="err" id="authErr"></p>
+  <div class="row">
+    <button class="btn ghost" id="switchAuth">Create account</button>
+    <span><button class="btn ghost" id="cancelAuth">Cancel</button> <button class="btn" id="submitAuth">Log in</button></span>
+  </div>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const money = n => '$' + n.toFixed(2);
+const state = {
+  cat: 'All',
+  products: [],
+  cart: JSON.parse(localStorage.cart || '[]'),
+  token: localStorage.token || '',
+  name: localStorage.name || '',
+  register: false
+};
+
+async function api(path, opts = {}) {
+  const res = await fetch('/api' + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...(state.token && { Authorization: 'Bearer ' + state.token }) },
+    body: opts.body && JSON.stringify(opts.body)
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch {}
+  // The server forgets logins when it restarts: clear the old login so the user can sign in again
+  if (res.status === 401 && state.token) {
+    state.token = state.name = '';
+    ['token', 'name', 'email'].forEach(k => localStorage.removeItem(k));
+    renderAuthUI();
+  }
+  if (!data) throw new Error('');
+  if (!res.ok) throw new Error(data.error || '');
+  return data;
+}
+const toast = m => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), 2200); };
+
+// ----- Flagsmith (experiment + events) -----
+const FLAGSMITH_ENV_KEY = 'YsjM5WFkgnbiEExZECnPk7';   // client-side key, safe in the browser
+const EXPERIMENT_FLAG_NAME = 'cart_item_button';       // name of your multivariate flag
+const CART_EVENT = 'cart_button';                      // event name used by your metric
+
+function cartLabel() {
+  try {
+    const flag = flagsmith.getExperimentFlag(EXPERIMENT_FLAG_NAME);   // also records the exposure
+    return flag && (flag.value === 'treatment' || flag.value === 'Variant_1') ? 'Add to bag' : 'Add to cart';
+  } catch (e) { return 'Add to cart'; }
+}
+
+async function identifyUser(email) {
+  if (!email) return;
+  try {
+    await flagsmithReady;
+    await flagsmith.identify(email);
+    await loadProducts();
+  } catch (e) { console.error('[Flagsmith] identify error:', e); }
+}
+
+async function sendEvent(name, payload) {
+  try {
+    await flagsmithReady;
+    flagsmith.trackEvent(name, payload);
+    await flagsmith.flushEvents?.();
+    console.log('[Flagsmith] event sent:', name, payload);
+  } catch (e) { console.error('[Flagsmith] event error:', name, e); }
+}
+
+let lastLabel = '';
+const flagsmithReady = flagsmith.init({
+  environmentID: FLAGSMITH_ENV_KEY,
+  cacheFlags: false,
+  enableEvents: true,
+  onChange: () => {
+    const label = cartLabel();
+    if (label !== lastLabel) { lastLabel = label; if (state.products.length) loadProducts(); }
+  },
+  onError: err => console.error('[Flagsmith] init error:', err)
+});
+
+// ----- Products -----
+async function loadProducts() {
+  try {
+    const q = $('#q').value.trim();
+    state.products = await api(`/products?category=${encodeURIComponent(state.cat)}&q=${encodeURIComponent(q)}`);
+    const label = cartLabel();
+    $('#grid').innerHTML = state.products.map(p => `
+      <article class="card">
+        <div class="thumb" aria-hidden="true">${p.emoji}</div>
+        <div class="body">
+          <h3>${p.name}</h3><small>${p.description}</small>
+          <div class="row"><span class="price">${money(p.price)}</span><small>${p.stock > 0 ? p.stock + ' in stock' : 'Sold out'}</small></div>
+          <div class="row">
+            <select id="size${p.id}" aria-label="Size for ${p.name}">${p.sizes.map(s => `<option>${s}</option>`).join('')}</select>
+            <button class="btn" ${p.stock < 1 ? 'disabled' : ''} onclick="addToCart(${p.id})">${label}</button>
+          </div>
+        </div>
+      </article>`).join('') || '<p class="empty">No products match your search. Try a different word or category.</p>';
+  } catch (e) {
+    /* keep the page as it is */
+  }
+}
+
+function renderTabs() {
+  $('#tabs').innerHTML = ['All', 'Clothes', 'Footwear', 'Essentials'].map(c =>
+    `<button class="tab" aria-pressed="${c === state.cat}" onclick="state.cat='${c}';renderTabs();loadProducts()">${c}</button>`).join('');
+}
+
+// ----- Cart -----
+const saveCart = () => { localStorage.cart = JSON.stringify(state.cart); renderCart(); };
+function addToCart(id) {
+  const p = state.products.find(x => x.id === id), size = $('#size' + id).value;
+  if (!p) return;
+  const line = state.cart.find(l => l.id === id && l.size === size);
+  line ? line.qty++ : state.cart.push({ id, size, qty: 1, name: p.name, price: p.price, emoji: p.emoji });
+  saveCart();
+  toast('Added to cart');
+  sendEvent(CART_EVENT, { value: 1 });          // conversion event for the cart_button metric
+}
+function changeQty(i, d) { state.cart[i].qty += d; if (state.cart[i].qty < 1) state.cart.splice(i, 1); saveCart(); }
+function renderCart() {
+  $('#count').textContent = state.cart.reduce((a, l) => a + l.qty, 0);
+  $('#total').textContent = money(state.cart.reduce((a, l) => a + l.qty * l.price, 0));
+  $('#lines').innerHTML = state.cart.map((l, i) => `
+    <div class="line"><div>${l.emoji} ${l.name}<br><small>Size ${l.size} · ${money(l.price)}</small></div>
+    <div class="qty"><button onclick="changeQty(${i},-1)" aria-label="Remove one">−</button> ${l.qty}
+    <button onclick="changeQty(${i},1)" aria-label="Add one">+</button></div></div>`).join('')
+    || '<p class="empty">Your cart is empty. Add something you like.</p>';
+}
+
+$('#checkout').onclick = async () => {
+  $('#cartErr').textContent = '';
+  if (!state.token) return openAuth();
+  try {
+    const o = await api('/orders', { method: 'POST', body: { items: state.cart, address: $('#addr').value.trim() } });
+    state.cart = [];
+    saveCart();
+    $('#cart').classList.remove('open');
+    toast(`Order #${o.id} placed. Total ${money(o.total)}`);
+    sendEvent('purchase', { value: Number(o.total) || 0, metadata: { orderId: o.id } });
+    loadProducts();
+  } catch (e) {
+    $('#cartErr').textContent = e.message;
+    if (!state.token) { $('#cartErr').textContent = ''; openAuth(); }
+  }
+};
+
+// ----- Orders -----
+async function showOrders() {
+  try {
+    const list = await api('/orders');
+    $('#orderList').innerHTML = list.map(o => `
+      <div class="line" style="display:block"><b>Order #${o.id}</b> · ${money(o.total)} · ${o.status}<br>
+      <small>${o.created_at}<br>${o.items.map(i => `${i.qty}× ${i.name} (${i.size})`).join(', ')}</small></div>`).join('')
+      || '<p class="empty">No orders yet.</p>';
+    $('#orders').classList.add('open');
+  } catch (e) { if (e.message) toast(e.message); }
+}
+
+// ----- Auth -----
+function renderAuthUI() {
+  $('#authBtn').textContent = state.token ? `Log out (${state.name})` : 'Log in';
+  $('#ordersBtn').hidden = !state.token;
+}
+function openAuth() { $('#authErr').textContent = ''; $('#authDlg').showModal(); }
+function setMode(reg) {
+  state.register = reg;
+  $('#authTitle').textContent = $('#submitAuth').textContent = reg ? 'Create account' : 'Log in';
+  $('#switchAuth').textContent = reg ? 'I have an account' : 'Create account';
+  $('#nameWrap').hidden = !reg;
+}
+$('#switchAuth').onclick = () => setMode(!state.register);
+$('#cancelAuth').onclick = () => $('#authDlg').close();
+$('#submitAuth').onclick = async () => {
+  try {
+    const d = await api(state.register ? '/auth/register' : '/auth/login', {
+      method: 'POST',
+      body: { name: $('#name').value, email: $('#email').value, password: $('#pw').value }
+    });
+    state.token = localStorage.token = d.token;
+    state.name = localStorage.name = d.name;
+    localStorage.email = $('#email').value.trim().toLowerCase();
+    $('#authDlg').close();
+    renderAuthUI();
+    toast(`Welcome, ${d.name}`);
+    identifyUser(localStorage.email);
+  } catch (e) {
+    $('#authErr').textContent = e.message;
+  }
+};
+$('#authBtn').onclick = () => {
+  if (state.token) {
+    state.token = state.name = '';
+    ['token', 'name', 'email'].forEach(k => localStorage.removeItem(k));
+    renderAuthUI();
+    try { flagsmith.logout(); } catch (e) {}
+  } else {
+    setMode(false);
+    openAuth();
+  }
+};
+
+// Send any waiting events when the user leaves the page
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { try { flagsmith.flushEvents?.(); } catch (e) {} }
+});
+
+// ----- Wiring -----
+$('#cartBtn').onclick = () => $('#cart').classList.add('open');
+$('#closeCart').onclick = () => $('#cart').classList.remove('open');
+$('#ordersBtn').onclick = showOrders;
+$('#closeOrders').onclick = () => $('#orders').classList.remove('open');
+let t;
+$('#q').oninput = () => { clearTimeout(t); t = setTimeout(loadProducts, 250); };
+
+renderTabs();
+renderCart();
+renderAuthUI();
+loadProducts();
+flagsmithReady.then(() => { if (state.token && localStorage.email) identifyUser(localStorage.email); });
+</script>
+</body>
+</html>
