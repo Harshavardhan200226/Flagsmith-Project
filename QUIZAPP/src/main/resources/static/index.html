@@ -1,0 +1,204 @@
+  <!DOC<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUIZ APP</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+        }
+        h1 {
+            text-align: center;
+            margin-top: 40px;
+            color: #333;
+        }
+        .box {
+            background: white;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            padding: 25px;
+            max-width: 500px;
+            margin: 30px auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .progress {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .question-title {
+            color: green;
+            font-weight: bold;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .option-btn {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background-color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: left;
+            transition: background 0.2s;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #f0f0f0;
+        }
+        .option-btn.wrong {
+            background-color: red !important;
+            color: white;
+            font-weight: bold;
+            border-color: red;
+        }
+        .option-btn.correct {
+            background-color: green !important;
+            font-weight: bold;
+            color: white;
+            border-color: green;
+        }
+        #next-btn {
+            display: none;
+            width: 100%;
+            padding: 12px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #next-btn:hover {
+            background-color: #0056b3;
+        }
+        .score-container {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Quiz App</h1>
+    <div class="box" id="quiz-box">
+        <div class="progress" id="progress-indicator">Loading...</div>
+        <p id="question-text" class="question-title"></p>
+        <div class="options" id="options-container"></div>
+        <button id="next-btn" onclick="nextQuestion()">Next Question</button>
+    </div>
+
+    <script>
+        let quizData = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionTextEl = document.getElementById("question-text");
+        const optionsContainerEl = document.getElementById("options-container");
+        const progressIndicatorEl = document.getElementById("progress-indicator");
+        const nextBtnEl = document.getElementById("next-btn");
+        const quizBoxEl = document.getElementById("quiz-box");
+
+        // Fetch quiz data from Java Spring Boot Backend
+        async function fetchQuizData() {
+            try {
+                const response = await fetch('http://localhost:8080/api/questions');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch quiz data from backend');
+                }
+                quizData = await response.json();
+                loadQuestion();
+            } catch (error) {
+                console.error('Error:', error);
+                questionTextEl.innerText = "Could not load quiz questions from the server. Ensure Spring Boot is running.";
+            }
+        }
+
+        function loadQuestion() {
+            answered = false;
+            nextBtnEl.style.display = "none";
+            const currentQ = quizData[currentQuestionIndex];
+            progressIndicatorEl.innerText = `Page ${currentQuestionIndex + 1} of ${quizData.length}`;
+            questionTextEl.innerText = `Question ${currentQuestionIndex + 1}: ${currentQ.question}`;
+            optionsContainerEl.innerHTML = "";
+            
+            currentQ.options.forEach((option, index) => {
+                const btn = document.createElement("button");
+                btn.classList.add("option-btn");
+                btn.innerText = option;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainerEl.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex, selectedBtn) {
+            if (answered) return;
+            answered = true;
+            const currentQ = quizData[currentQuestionIndex];
+            const allButtons = optionsContainerEl.querySelectorAll(".option-btn");
+            
+            if (selectedIndex === currentQ.correct) {
+                selectedBtn.classList.add("correct");
+                score++;
+            } else {
+                selectedBtn.classList.add("wrong");
+                allButtons[currentQ.correct].classList.add("correct");
+            }
+            
+            allButtons.forEach(btn => btn.disabled = true);
+            
+            // Fixed syntax issue here
+            if (currentQuestionIndex < quizData.length - 1) {
+                nextBtnEl.innerText = "Next Question";
+            } else {
+                nextBtnEl.innerText = "View Results";
+            }
+            nextBtnEl.style.display = "block";
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizBoxEl.innerHTML = `
+            <div class="score-container">
+                <h2>Quiz completed! 🎉</h2>
+                <p style="font-size:18px; margin:20px 0;">You scored <strong>${score}</strong> out of <strong>${quizData.length}</strong></p>
+                <button onclick="restartQuiz()" style="padding:10px 20px; background-color:#28a745; font-weight:bold; color:white; border:none; border-radius:5px; cursor:pointer; font-size:16px">Play Again</button>
+            </div>
+            `;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizBoxEl.innerHTML = `
+            <div class="progress" id="progress-indicator">Page 1 of 5</div>
+            <p id="question-text" class="question-title"></p>
+            <div class="options" id="options-container"></div>
+            <button id="next-btn" onclick="nextQuestion()">Next Question</button>
+            `;
+            fetchQuizData();
+        }
+
+        // Initialize App
+        fetchQuizData();
+    </script>
+</body>
+</html>

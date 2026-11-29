@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+<hibernate-configuration>
+    <session-factory>
+        <!-- 1. Database Connection Settings -->
+        <property name="connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+        <property name="connection.url">jdbc:mysql://localhost:3306/hiberbhai</property>
+        <property name="connection.username">root</property>
+        <property name="connection.password">Harshavardhan256</property>
+
+        <!-- 2. SQL Dialect for Hibernate 6+ / 7+ -->
+        <property name="dialect">org.hibernate.dialect.MySQLDialect</property>
+
+        <!-- 3. Echo all executed SQL to stdout (great for debugging) -->
+        <property name="show_sql">true</property>
+        <property name="format_sql">true</property>
+
+        <!-- 4. Automatically update the database schema -->
+        <property name="hbm2ddl.auto">update</property>
+
+        <!-- 5. Register your Entity Class -->
+        <mapping class="com.normal.Student"/>
+        
+    </session-factory>
+</hibernate-configuration>

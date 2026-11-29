@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8" />
+  <title>Flagsmith Quickstart Guide</title>
+ </head>
+ <body>
+  <h1>Here's our button!</h1>
+  <div id="submit_button">
+   <input id="cta_btn" type="submit" value="Flagsmith Quickstart Button!" />
+  </div>
+  <p id="flag_debug"></p>
+ </body>
+ <script src="https://cdn.jsdelivr.net/npm/@flagsmith/flagsmith@12.5.0/index.js" integrity="sha384-MqtZafl7JG1sX3PWTMcsks/3Mhp9QDc8TuZRyU0/fsk6YGj542Y7Fb49eFYZ7NYT" crossorigin="anonymous"></script>
+ <script>
+  const btn = document.getElementById("cta_btn");
+  const debugEl = document.getElementById("flag_debug");
+
+  flagsmith.init({
+   environmentID: "YsjM5WFkgnbiEExZECnPk7",
+   cacheFlags: false,
+   onChange: (oldFlags, params) => {
+    const showButton = flagsmith.hasFeature("show_demo_button");
+   },
+  });
+ </script>
+</html>
