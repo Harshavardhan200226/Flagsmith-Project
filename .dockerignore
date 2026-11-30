@@ -1,0 +1,11 @@
+target/
+data/
+.git/
+.classpath
+.project
+.settings/
+.factorypath
+.mvn/
+mvnw
+mvnw.cmd
+HELP.md
