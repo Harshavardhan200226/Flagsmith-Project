@@ -8,5 +8,5 @@ RUN mvn -q -B -DskipTests package
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
-EXPOSE 8080
+EXPOSE 8030
 ENTRYPOINT ["sh", "-c", "java -XX:MaxRAMPercentage=65 -jar app.jar"]
