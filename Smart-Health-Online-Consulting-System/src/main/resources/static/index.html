@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedBridge | Smart Health Consulting Online System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg-soft: #f0fdfa;
+    }
+    body {
+      background-color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #1e293b;
+    }
+    .navbar-brand {
+      font-weight: 700;
+      color: var(--primary) !important;
+      letter-spacing: -0.5px;
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: white;
+      border-radius: 16px;
+      padding: 2.5rem;
+    }
+    .card {
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .btn-teal {
+      background-color: var(--primary);
+      color: #fff;
+      border: none;
+    }
+    .btn-teal:hover {
+      background-color: var(--primary-dark);
+      color: #fff;
+    }
+    .slot-pill {
+      cursor: pointer;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: #fff;
+      transition: all 0.15s;
+    }
+    .slot-pill.active, .slot-pill:hover {
+      background-color: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: block;
+    }
+    .ai-box {
+      background: var(--bg-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 1rem;
+      white-space: pre-wrap;
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVBAR -->
+  <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top no-print">
+    <div class="container">
+      <a class="navbar-brand fs-4" href="#" onclick="showLanding()">
+        <i class="bi bi-heart-pulse-fill me-2"></i>MedBridge
+      </a>
+      <div class="d-flex align-items-center gap-3" id="navUserArea">
+        <button class="btn btn-outline-secondary btn-sm" onclick="showAuth('login')">Sign In</button>
+        <button class="btn btn-teal btn-sm" onclick="showAuth('register')">Register</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-4">
+    <!-- GLOBAL ALERT -->
+    <div id="alertBox" class="alert d-none no-print" role="alert"></div>
+
+    <!-- ==================== 1. LANDING & AUTH VIEW ==================== -->
+    <div id="authSection" class="view-section active">
+      <div class="hero-banner mb-4 shadow-sm">
+        <div class="row align-items-center">
+          <div class="col-lg-8">
+            <span class="badge bg-light text-dark mb-2">Smart Health Consulting Online System</span>
+            <h1 class="fw-bold mb-2">Instant Doctor Consultations, AI Triage & Case Mentorship</h1>
+            <p class="mb-0 opacity-90">Real-time slot locking, AI-assisted symptom pre-screening, and seamless escalation between Junior Doctors and Senior Medical Consultants.</p>
+          </div>
+          <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <button class="btn btn-light fw-semibold text-teal px-4 py-2" onclick="document.getElementById('authCard').scrollIntoView({behavior:'smooth'})">
+              Get Started <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row justify-content-center" id="authCard">
+        <div class="col-md-6 col-lg-5">
+          <div class="card p-4">
+            <ul class="nav nav-pills nav-fill mb-3">
+              <li class="nav-item">
+                <button class="nav-link active" id="tabLoginBtn" onclick="switchAuthTab('login')">Sign In</button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link" id="tabRegisterBtn" onclick="switchAuthTab('register')">Create Account</button>
+              </li>
+            </ul>
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Email Address</label>
+                <input type="email" class="form-control" id="loginEmail" required placeholder="you@example.com" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Password</label>
+                <input type="password" class="form-control" id="loginPassword" required placeholder="••••••••" />
+              </div>
+              <button type="submit" class="btn btn-teal w-100 py-2 fw-semibold">Sign In to Portal</button>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form id="registerForm" class="d-none" onsubmit="handleRegister(event)">
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Full Name</label>
+                <input type="text" class="form-control" id="regName" required placeholder="Dr. Ravi Kumar / Harsha" />
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Email Address</label>
+                <input type="email" class="form-control" id="regEmail" required placeholder="name@example.com" />
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Password</label>
+                <input type="password" class="form-control" id="regPassword" required placeholder="Create password" />
+              </div>
+              <div class="mb-2">
+                <label class="form-label fw-semibold">Account Role</label>
+                <select class="form-select" id="regRole" onchange="toggleSpecField()">
+                  <option value="PATIENT">Patient</option>
+                  <option value="JUNIOR_DOCTOR">Junior Doctor</option>
+                  <option value="SENIOR_CONSULTANT">Senior Medical Consultant</option>
+                </select>
+              </div>
+              <div class="mb-3 d-none" id="specFieldGroup">
+                <label class="form-label fw-semibold">Medical Specialization</label>
+                <input type="text" class="form-control" id="regSpec" placeholder="e.g., Cardiology, General Medicine, Neurology" />
+              </div>
+              <button type="submit" class="btn btn-teal w-100 py-2 fw-semibold">Register Account</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. PATIENT PORTAL VIEW ==================== -->
+    <div id="patientSection" class="view-section">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 no-print">
+        <div>
+          <h3 class="fw-bold mb-0">Patient Health Portal</h3>
+          <small class="text-muted">Book locked appointments, run AI symptom triage, and view prescriptions</small>
+        </div>
+        <div class="btn-group mt-2 mt-md-0">
+          <button class="btn btn-teal btn-sm" onclick="switchPatientTab('doctors')"><i class="bi bi-calendar-plus me-1"></i>Book Doctor</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="switchPatientTab('appointments')"><i class="bi bi-clock-history me-1"></i>My Bookings</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="switchPatientTab('ai')"><i class="bi bi-robot me-1"></i>AI Symptom Triage</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="switchPatientTab('reports')"><i class="bi bi-file-earmark-medical me-1"></i>Medical Reports</button>
+        </div>
+      </div>
+
+      <!-- TAB A: DOCTORS & SLOT BOOKING -->
+      <div id="ptTabDoctors" class="pt-tab">
+        <div class="row g-3" id="doctorsList"></div>
+      </div>
+
+      <!-- TAB B: PATIENT APPOINTMENTS -->
+      <div id="ptTabAppointments" class="pt-tab d-none">
+        <div class="card p-3">
+          <h5 class="fw-bold mb-3">My Scheduled Consultations</h5>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Date & Slot</th>
+                  <th>Doctor ID</th>
+                  <th>Symptoms</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="patientAppointmentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB C: AI SYMPTOM TRIAGE -->
+      <div id="ptTabAi" class="pt-tab d-none">
+        <div class="card p-4">
+          <h5 class="fw-bold mb-1"><i class="bi bi-stars text-success me-2"></i>AI Symptom Triage & Pre-Screening</h5>
+          <p class="text-muted small mb-3">Describe your symptoms below. Our clinical triage assistant will analyze urgency, recommend a specialist, and save a pre-consultation report.</p>
+          <textarea class="form-control mb-3" id="aiSymptomsInput" rows="3" placeholder="Example: Mild chest tightness, dizziness, and fatigue since this morning..."></textarea>
+          <button class="btn btn-teal" id="aiSubmitBtn" onclick="runAiTriage()">
+            <i class="bi bi-send me-1"></i>Analyze Symptoms
+          </button>
+          <div id="aiResponseArea" class="ai-box mt-3 d-none"></div>
+        </div>
+      </div>
+
+      <!-- TAB D: MEDICAL REPORTS -->
+      <div id="ptTabReports" class="pt-tab d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+          <h5 class="fw-bold mb-0">Official Prescriptions & AI Triage Reports</h5>
+          <button class="btn btn-outline-dark btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print / Save PDF</button>
+        </div>
+        <div id="patientReportsList" class="row g-3"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. DOCTOR & CONSULTANT PORTAL VIEW ==================== -->
+    <div id="doctorSection" class="view-section">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+          <h3 class="fw-bold mb-0" id="doctorPortalTitle">Doctor Clinical Workspace</h3>
+          <small class="text-muted">Manage patient consultations, issue prescriptions, and collaborate on mentorship cases</small>
+        </div>
+        <div class="btn-group mt-2 mt-md-0">
+          <button class="btn btn-teal btn-sm" onclick="switchDoctorTab('appointments')"><i class="bi bi-people me-1"></i>Patient Appointments</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="switchDoctorTab('mentorship')"><i class="bi bi-diagram-3 me-1"></i>Consult the Consultants</button>
+        </div>
+      </div>
+
+      <!-- TAB A: DOCTOR APPOINTMENTS -->
+      <div id="docTabAppointments" class="doc-tab">
+        <div class="card p-3">
+          <h5 class="fw-bold mb-3">Assigned Patient Appointments</h5>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Date & Time</th>
+                  <th>Patient ID</th>
+                  <th>Reported Symptoms</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="doctorAppointmentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB B: MENTORSHIP / ESCALATION BOARD -->
+      <div id="docTabMentorship" class="doc-tab d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Junior-to-Senior Case Mentorship Board</h5>
+          <button class="btn btn-teal btn-sm" id="btnNewCase" onclick="openEscalateModal()">
+            <i class="bi bi-plus-circle me-1"></i>Escalate Complex Case
+          </button>
+        </div>
+        <div id="mentorshipCasesList" class="row g-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. BOOKING MODAL -->
+  <div class="modal fade" id="bookModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Book Consultation Slot</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="bookDoctorId" />
+          <p class="mb-2 fw-semibold text-teal" id="bookDoctorName"></p>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Select Date</label>
+            <input type="date" class="form-control" id="bookDate" onchange="loadAvailableSlots()" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Available Time Slots (Locked Automatically Once Booked)</label>
+            <div id="slotsContainer" class="d-flex flex-wrap gap-2"></div>
+            <input type="hidden" id="selectedSlot" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Primary Symptoms / Reason for Visit</label>
+            <textarea class="form-control" id="bookSymptoms" rows="2" required placeholder="Describe your symptoms..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-teal" onclick="confirmBooking()">Confirm Appointment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. SEND DIRECT HEALTH QUERY MODAL -->
+  <div class="modal fade" id="queryModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Send Direct Health Query</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="queryDoctorId" />
+          <input type="hidden" id="queryDoctorEmail" />
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Subject</label>
+            <input type="text" class="form-control" id="querySubject" placeholder="Follow-up question on medication" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Message</label>
+            <textarea class="form-control" id="queryMessage" rows="3" placeholder="Write your question for the doctor..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-teal" onclick="sendDirectQuery()">Send Query</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. DOCTOR WRITE REPORT MODAL -->
+  <div class="modal fade" id="reportModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Publish Clinical Report & Prescription</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="repAppointmentId" />
+          <input type="hidden" id="repPatientId" />
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Clinical Diagnosis</label>
+            <input type="text" class="form-control" id="repDiagnosis" required placeholder="e.g., Acute Viral Pharyngitis" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Prescription & Care Instructions</label>
+            <textarea class="form-control" id="repPrescription" rows="4" required placeholder="1. Paracetamol 500mg twice daily after food..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-teal" onclick="submitMedicalReport()">Publish Report to Patient</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. ESCALATE MENTORSHIP CASE MODAL -->
+  <div class="modal fade" id="escalateModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Escalate Case to Senior Consultant</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Select Senior Consultant</label>
+            <select class="form-select" id="seniorConsultantSelect"></select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Case Title</label>
+            <input type="text" class="form-control" id="caseTitle" placeholder="e.g., Recurrent hypertension resistant to first-line therapy" />
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Patient History & Vitals Summary</label>
+            <textarea class="form-control" id="caseSummary" rows="3" placeholder="48M, BP 158/96, normal ECG..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-teal" onclick="submitMentorshipCase()">Submit Case</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API = '';
+    let currentUser = JSON.parse(localStorage.getItem('medbridge_user') || 'null');
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      if (currentUser) {
+        renderLoggedInState();
+      } else {
+        showLanding();
+      }
+    });
+
+    function showAlert(msg, type = 'success') {
+      const box = document.getElementById('alertBox');
+      box.className = `alert alert-${type} no-print`;
+      box.textContent = msg;
+      box.classList.remove('d-none');
+      setTimeout(() => box.classList.add('d-none'), 4500);
+    }
+
+    function showLanding() {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('authSection').classList.add('active');
+    }
+
+    function showAuth(mode) {
+      showLanding();
+      switchAuthTab(mode);
+      document.getElementById('authCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function switchAuthTab(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
+      document.getElementById('tabRegisterBtn').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').classList.toggle('d-none', !isLogin);
+      document.getElementById('registerForm').classList.toggle('d-none', isLogin);
+    }
+
+    function toggleSpecField() {
+      const role = document.getElementById('regRole').value;
+      document.getElementById('specFieldGroup').classList.toggle('d-none', role === 'PATIENT');
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const payload = {
+        fullName: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        password: document.getElementById('regPassword').value,
+        role: document.getElementById('regRole').value,
+        specialization: document.getElementById('regSpec').value || 'General'
+      };
+      try {
+        const res = await fetch(`${API}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(await res.text());
+        showAlert('Account created successfully! Please sign in.', 'success');
+        switchAuthTab('login');
+        document.getElementById('loginEmail').value = payload.email;
+      } catch (err) {
+        showAlert(err.message || 'Registration failed', 'danger');
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const payload = {
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPassword').value
+      };
+      try {
+        const res = await fetch(`${API}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(await res.text());
+        currentUser = await res.json();
+        localStorage.setItem('medbridge_user', JSON.stringify(currentUser));
+        renderLoggedInState();
+      } catch (err) {
+        showAlert(err.message || 'Invalid credentials', 'danger');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('medbridge_user');
+      currentUser = null;
+      document.getElementById('navUserArea').innerHTML = `
+        <button class="btn btn-outline-secondary btn-sm" onclick="showAuth('login')">Sign In</button>
+        <button class="btn btn-teal btn-sm" onclick="showAuth('register')">Register</button>`;
+      showLanding();
+    }
+
+    function renderLoggedInState() {
+      document.getElementById('navUserArea').innerHTML = `
+        <span class="badge bg-light text-dark border px-3 py-2">
+          <i class="bi bi-person-circle me-1"></i>${currentUser.fullName} (${currentUser.role})
+        </span>
+        <button class="btn btn-outline-danger btn-sm" onclick="logout()">Sign Out</button>
+      `;
+
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      if (currentUser.role === 'PATIENT') {
+        document.getElementById('patientSection').classList.add('active');
+        switchPatientTab('doctors');
+      } else {
+        document.getElementById('doctorSection').classList.add('active');
+        document.getElementById('doctorPortalTitle').textContent =
+          currentUser.role === 'SENIOR_CONSULTANT' ? 'Senior Consultant Portal' : 'Junior Doctor Portal';
+        switchDoctorTab('appointments');
+      }
+    }
+
+    // ==================== PATIENT FUNCTIONS ====================
+    function switchPatientTab(tab) {
+      document.querySelectorAll('.pt-tab').forEach(el => el.classList.add('d-none'));
+      if (tab === 'doctors') {
+        document.getElementById('ptTabDoctors').classList.remove('d-none');
+        loadDoctors();
+      } else if (tab === 'appointments') {
+        document.getElementById('ptTabAppointments').classList.remove('d-none');
+        loadPatientAppointments();
+      } else if (tab === 'ai') {
+        document.getElementById('ptTabAi').classList.remove('d-none');
+      } else if (tab === 'reports') {
+        document.getElementById('ptTabReports').classList.remove('d-none');
+        loadPatientReports();
+      }
+    }
+
+    async function loadDoctors() {
+      const res = await fetch(`${API}/api/consultations/doctors`);
+      const doctors = await res.json();
+      const container = document.getElementById('doctorsList');
+      if (!doctors.length) {
+        container.innerHTML = `<div class="col-12"><div class="alert alert-info">No doctors registered yet. Register a Junior Doctor or Senior Consultant account to test booking!</div></div>`;
+        return;
+      }
+      container.innerHTML = doctors.map(d => `
+        <div class="col-md-6 col-lg-4">
+          <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h5 class="fw-bold mb-0">${d.fullName}</h5>
+                <span class="badge bg-success-subtle text-success">${d.specialization || 'General Medicine'}</span>
+              </div>
+              <span class="badge bg-light text-dark border">${d.role === 'SENIOR_CONSULTANT' ? 'Senior Consultant' : 'Junior Doctor'}</span>
+            </div>
+            <p class="text-muted small mb-3"><i class="bi bi-envelope me-1"></i>${d.email}</p>
+            <div class="mt-auto d-flex gap-2">
+              <button class="btn btn-teal btn-sm flex-grow-1" onclick="openBookModal(${d.id}, '${d.fullName.replace(/'/g, "\\'")}')">
+                <i class="bi bi-calendar-check me-1"></i>Book Slot
+              </button>
+              <button class="btn btn-outline-secondary btn-sm" onclick="openQueryModal(${d.id}, '${d.email}')">
+                <i class="bi bi-chat-dots"></i> Query
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openBookModal(docId, docName) {
+      document.getElementById('bookDoctorId').value = docId;
+      document.getElementById('bookDoctorName').textContent = `Doctor: ${docName}`;
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      document.getElementById('bookDate').value = tomorrow;
+      document.getElementById('selectedSlot').value = '';
+      loadAvailableSlots();
+      new bootstrap.Modal(document.getElementById('bookModal')).show();
+    }
+
+    async function loadAvailableSlots() {
+      const docId = document.getElementById('bookDoctorId').value;
+      const date = document.getElementById('bookDate').value;
+      const res = await fetch(`${API}/api/consultations/slots?doctorId=${docId}&date=${date}`);
+      const slots = await res.json();
+      const container = document.getElementById('slotsContainer');
+      if (!slots.length) {
+        container.innerHTML = `<span class="text-danger small">All slots are booked for this date.</span>`;
+        return;
+      }
+      container.innerHTML = slots.map(s => `
+        <button type="button" class="slot-pill" onclick="selectSlot(this, '${s}')">${s}</button>
+      `).join('');
+    }
+
+    function selectSlot(btn, slot) {
+      document.querySelectorAll('.slot-pill').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('selectedSlot').value = slot;
+    }
+
+    async function confirmBooking() {
+      const slot = document.getElementById('selectedSlot').value;
+      const symptoms = document.getElementById('bookSymptoms').value.trim();
+      if (!slot) return showAlert('Please select a time slot first.', 'warning');
+      if (!symptoms) return showAlert('Please enter your symptoms.', 'warning');
+
+      const payload = {
+        patientId: currentUser.id,
+        doctorId: Number(document.getElementById('bookDoctorId').value),
+        appointmentDate: document.getElementById('bookDate').value,
+        timeSlot: slot,
+        symptoms: symptoms
+      };
+
+      const res = await fetch(`${API}/api/consultations/book`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        bootstrap.Modal.getInstance(document.getElementById('bookModal')).hide();
+        showAlert(`Appointment confirmed for ${payload.appointmentDate} at ${slot}!`, 'success');
+      } else {
+        showAlert(await res.text(), 'danger');
+      }
+    }
+
+    function openQueryModal(docId, docEmail) {
+      document.getElementById('queryDoctorId').value = docId;
+      document.getElementById('queryDoctorEmail').value = docEmail;
+      new bootstrap.Modal(document.getElementById('queryModal')).show();
+    }
+
+    async function sendDirectQuery() {
+      const docEmail = document.getElementById('queryDoctorEmail').value;
+      const payload = {
+        patientId: currentUser.id,
+        doctorId: Number(document.getElementById('queryDoctorId').value),
+        subject: document.getElementById('querySubject').value,
+        message: document.getElementById('queryMessage').value
+      };
+      const res = await fetch(`${API}/api/consultations/email-query?doctorEmail=${encodeURIComponent(docEmail)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        bootstrap.Modal.getInstance(document.getElementById('queryModal')).hide();
+        showAlert('Direct query sent to the doctor!', 'success');
+      }
+    }
+
+    async function loadPatientAppointments() {
+      const res = await fetch(`${API}/api/consultations/patient/${currentUser.id}`);
+      const list = await res.json();
+      document.getElementById('patientAppointmentsBody').innerHTML = list.length
+        ? list.map(a => `
+            <tr>
+              <td><strong>${a.appointmentDate}</strong> &middot; ${a.timeSlot}</td>
+              <td>Doctor #${a.doctorId}</td>
+              <td>${a.symptoms}</td>
+              <td><span class="badge ${a.status === 'COMPLETED' ? 'bg-success' : 'bg-primary'}">${a.status}</span></td>
+            </tr>`).join('')
+        : `<tr><td colspan="4" class="text-center text-muted">No appointments booked yet.</td></tr>`;
+    }
+
+    async function runAiTriage() {
+      const symptoms = document.getElementById('aiSymptomsInput').value.trim();
+      if (!symptoms) return showAlert('Please describe your symptoms first.', 'warning');
+      const btn = document.getElementById('aiSubmitBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span>Analyzing...`;
+
+      try {
+        const res = await fetch(`${API}/api/ai/triage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ patientId: currentUser.id, symptoms })
+        });
+        const data = await res.json();
+        const box = document.getElementById('aiResponseArea');
+        box.textContent = data.triageResult || JSON.stringify(data, null, 2);
+        box.classList.remove('d-none');
+        showAlert('AI Triage completed and saved to your Medical Reports!', 'success');
+      } catch (err) {
+        showAlert('AI Triage request failed.', 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="bi bi-send me-1"></i>Analyze Symptoms`;
+      }
+    }
+
+    async function loadPatientReports() {
+      const res = await fetch(`${API}/api/reports/patient/${currentUser.id}`);
+      const reports = await res.json();
+      const container = document.getElementById('patientReportsList');
+      container.innerHTML = reports.length
+        ? reports.map(r => `
+            <div class="col-md-6">
+              <div class="card p-3 h-100 border-start border-4 ${r.reportType === 'AI_TRIAGE' ? 'border-info' : 'border-success'}">
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="badge ${r.reportType === 'AI_TRIAGE' ? 'bg-info text-dark' : 'bg-success'}">${r.reportType}</span>
+                  <small class="text-muted">${(r.createdAt || '').replace('T', ' ').substring(0, 16)}</small>
+                </div>
+                <h6 class="fw-bold">${r.diagnosis || 'Clinical Assessment'}</h6>
+                <p class="mb-0 small" style="white-space: pre-wrap;">${r.prescription || ''}</p>
+              </div>
+            </div>`).join('')
+        : `<div class="col-12"><div class="alert alert-light border">No medical reports or AI triage summaries yet.</div></div>`;
+    }
+
+    // ==================== DOCTOR & CONSULTANT FUNCTIONS ====================
+    function switchDoctorTab(tab) {
+      document.querySelectorAll('.doc-tab').forEach(el => el.classList.add('d-none'));
+      if (tab === 'appointments') {
+        document.getElementById('docTabAppointments').classList.remove('d-none');
+        loadDoctorAppointments();
+      } else {
+        document.getElementById('docTabMentorship').classList.remove('d-none');
+        loadMentorshipCases();
+      }
+    }
+
+    async function loadDoctorAppointments() {
+      const res = await fetch(`${API}/api/consultations/doctor/${currentUser.id}`);
+      const list = await res.json();
+      document.getElementById('doctorAppointmentsBody').innerHTML = list.length
+        ? list.map(a => `
+            <tr>
+              <td><strong>${a.appointmentDate}</strong> &middot; ${a.timeSlot}</td>
+              <td>Patient #${a.patientId}</td>
+              <td>${a.symptoms}</td>
+              <td><span class="badge ${a.status === 'COMPLETED' ? 'bg-success' : 'bg-warning text-dark'}">${a.status}</span></td>
+              <td>
+                <button class="btn btn-teal btn-sm" onclick="openReportModal(${a.id}, ${a.patientId})">
+                  <i class="bi bi-file-medical me-1"></i>Write Report
+                </button>
+              </td>
+            </tr>`).join('')
+        : `<tr><td colspan="5" class="text-center text-muted">No patient appointments assigned yet.</td></tr>`;
+    }
+
+    function openReportModal(appId, patientId) {
+      document.getElementById('repAppointmentId').value = appId;
+      document.getElementById('repPatientId').value = patientId;
+      new bootstrap.Modal(document.getElementById('reportModal')).show();
+    }
+
+    async function submitMedicalReport() {
+      const payload = {
+        appointmentId: Number(document.getElementById('repAppointmentId').value),
+        patientId: Number(document.getElementById('repPatientId').value),
+        doctorId: currentUser.id,
+        reportType: 'DOCTOR_PRESCRIPTION',
+        diagnosis: document.getElementById('repDiagnosis').value,
+        prescription: document.getElementById('repPrescription').value
+      };
+      const res = await fetch(`${API}/api/reports/create`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        bootstrap.Modal.getInstance(document.getElementById('reportModal')).hide();
+        showAlert('Medical report published to patient!', 'success');
+        loadDoctorAppointments();
+      }
+    }
+
+    async function loadMentorshipCases() {
+      const res = await fetch(`${API}/api/mentorship/all`);
+      const cases = await res.json();
+      const container = document.getElementById('mentorshipCasesList');
+      container.innerHTML = cases.length
+        ? cases.map(c => `
+            <div class="col-md-6">
+              <div class="card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold mb-0">${c.caseTitle}</h6>
+                  <span class="badge ${c.status === 'RESOLVED' ? 'bg-success' : 'bg-warning text-dark'}">${c.status}</span>
+                </div>
+                <p class="small text-muted mb-2">${c.patientHistorySummary}</p>
+                ${c.consultantAdvice
+                  ? `<div class="ai-box small"><strong>Consultant Guidance:</strong><br/>${c.consultantAdvice}</div>`
+                  : (currentUser.role === 'SENIOR_CONSULTANT'
+                      ? `<div class="mt-2">
+                           <textarea class="form-control form-control-sm mb-2" id="advice_${c.id}" rows="2" placeholder="Write clinical guidance..."></textarea>
+                           <button class="btn btn-teal btn-sm" onclick="replyMentorshipCase(${c.id})">Publish Consultant Guidance</button>
+                         </div>`
+                      : `<small class="text-muted fst-italic">Awaiting Senior Consultant review...</small>`)
+                }
+              </div>
+            </div>`).join('')
+        : `<div class="col-12"><div class="alert alert-light border">No escalated mentorship cases yet.</div></div>`;
+    }
+
+    async function openEscalateModal() {
+      const res = await fetch(`${API}/api/consultations/doctors`);
+      const docs = await res.json();
+      const seniors = docs.filter(d => d.role === 'SENIOR_CONSULTANT');
+      document.getElementById('seniorConsultantSelect').innerHTML = seniors.length
+        ? seniors.map(s => `<option value="${s.id}">${s.fullName} (${s.specialization})</option>`).join('')
+        : `<option value="1">Any Available Senior Consultant</option>`;
+      new bootstrap.Modal(document.getElementById('escalateModal')).show();
+    }
+
+    async function submitMentorshipCase() {
+      const payload = {
+        juniorDoctorId: currentUser.id,
+        seniorConsultantId: Number(document.getElementById('seniorConsultantSelect').value),
+        caseTitle: document.getElementById('caseTitle').value,
+        patientHistorySummary: document.getElementById('caseSummary').value
+      };
+      const res = await fetch(`${API}/api/mentorship/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        bootstrap.Modal.getInstance(document.getElementById('escalateModal')).hide();
+        showAlert('Case escalated to Senior Consultant!', 'success');
+        loadMentorshipCases();
+      }
+    }
+
+    async function replyMentorshipCase(caseId) {
+      const advice = document.getElementById(`advice_${caseId}`).value.trim();
+      if (!advice) return showAlert('Please enter your clinical advice first.', 'warning');
+      const res = await fetch(`${API}/api/mentorship/${caseId}/reply`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'text/plain' },
+        body: advice
+      });
+      if (res.ok) {
+        showAlert('Guidance published!', 'success');
+        loadMentorshipCases();
+      }
+    }
+  </script>
+</body>
+</html>
